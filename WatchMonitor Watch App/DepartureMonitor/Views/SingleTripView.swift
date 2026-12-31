@@ -9,6 +9,7 @@ import SwiftUI
 import HaltestellenmonitorKit
 
 struct SingleTripView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @State var stopSequence: [StopSequenceItem] = []
     @State private var isLoaded = false
     @State private var searchText = ""
@@ -31,7 +32,8 @@ struct SingleTripView: View {
             }
         }
         .navigationTitle(stopEvent.getName())
-        .task(id: stopEvent.transportation.properties.globalId, priority: .userInitiated) {
+        .task(id: [AnyHashable(stopEvent.id), AnyHashable(scenePhase == .background)], priority: .userInitiated) {
+            guard scenePhase != .background else { return }
             await getSingleTrip()
 
             while !Task.isCancelled {

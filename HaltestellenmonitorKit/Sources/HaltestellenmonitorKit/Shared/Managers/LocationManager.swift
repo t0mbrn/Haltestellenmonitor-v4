@@ -42,7 +42,7 @@ public final class LocationManager: NSObject, ObservableObject, CLLocationManage
     }
 
     public func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let location = locations.first else { return }
+        guard let location = locations.last else { return }
 
         var newStops: [Stop] = []
         stops.forEach { stop in
@@ -56,6 +56,9 @@ public final class LocationManager: NSObject, ObservableObject, CLLocationManage
             self.location = location.coordinate
         }
         self.llocation = location
+
+        // the first update is often a cached position; keep going until a current one arrives
+        guard location.timestamp.timeIntervalSinceNow > -30 else { return }
 
         if completion != nil {
             completion!()

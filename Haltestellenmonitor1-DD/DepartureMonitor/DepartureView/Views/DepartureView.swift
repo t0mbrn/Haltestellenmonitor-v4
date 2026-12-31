@@ -10,12 +10,14 @@ import ActivityKit
 import HaltestellenmonitorKit
 
 struct DepartureView: View {
+    @Environment(\.scenePhase) private var scenePhase
     var stop: Stop
     @EnvironmentObject var favoriteStops: FavoriteStop
     @EnvironmentObject var pushTokenHistory: PushTokenHistory
     @State var stopEvents: [StopEvent] = []
     @State private var searchText = ""
     @State private var isLoaded = false
+    @State private var loadedStopID: Int?
     @State private var dateTime = Date.now
     @State private var showingSuccessAlert = false
     @State private var showingErrorAlert = false
@@ -68,8 +70,11 @@ struct DepartureView: View {
             }
         }
 
-        .task(id: stop.id, priority: .userInitiated) {
-            await getDeparture(reset: true)
+        .task(id: [AnyHashable(stop.stopID), AnyHashable(scenePhase == .background)], priority: .userInitiated) {
+            guard scenePhase != .background else { return }
+            reachedEnd = false
+            // keep pages loaded by scrolling unless the stop changed
+            await getDeparture(reset: loadedStopID != stop.stopID)
 
             while !Task.isCancelled {
                 do {
@@ -241,6 +246,7 @@ struct DepartureView: View {
                     self.stopEvents = mergeFirstPage(firstPage, into: self.stopEvents)
                 }
                 self.isLoaded = true
+                self.loadedStopID = stop.stopID
             }
 
         } catch {

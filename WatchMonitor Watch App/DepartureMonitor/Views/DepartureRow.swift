@@ -40,7 +40,10 @@ struct DepartureRow: View {
                     Text("Fahrt fällt aus")
                         .foregroundColor(Color.red)
                 } else {
-                    Text("in \(stopEvent.getIn()) min")
+                    // unchanged departures are not redrawn on refresh, so the countdown needs its own clock
+                    TimelineView(.everyMinute) { context in
+                        Text("in \(stopEvent.getIn(date: context.date)) min")
+                    }
                 }
             }
             .font(.footnote)

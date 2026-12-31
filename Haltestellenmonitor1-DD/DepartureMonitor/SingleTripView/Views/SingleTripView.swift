@@ -10,6 +10,7 @@ import ActivityKit
 import HaltestellenmonitorKit
 
 struct SingleTripView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject var pushTokenHistory: PushTokenHistory
     @State var stopSequence: [StopSequenceItem] = []
     @State private var isLoaded = false
@@ -79,7 +80,8 @@ struct SingleTripView: View {
             await getSingleTrip()
         }
         .navigationTitle("\(stopEvent.getIcon()) \(stopEvent.getName())")
-        .task(id: stopEvent.transportation.properties.globalId, priority: .userInitiated) {
+        .task(id: [AnyHashable(stopEvent.id), AnyHashable(scenePhase == .background)], priority: .userInitiated) {
+            guard scenePhase != .background else { return }
             await getSingleTrip()
 
             while !Task.isCancelled {

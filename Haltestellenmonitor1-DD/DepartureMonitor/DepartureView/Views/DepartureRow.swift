@@ -62,9 +62,13 @@ struct DepartureRow: View {
                         Text("Fahrt fällt aus")
                             .foregroundColor(Color.red)
                     } else {
-                    Text("in \(stopEvent.getIn()) min")
-                            .accessibilityLabel("Abfahrt in \(stopEvent.getIn()) min")
-                            .accessibilitySortPriority(1)
+                        // unchanged departures are not redrawn on refresh, so the countdown needs its own clock
+                        TimelineView(.everyMinute) { context in
+                            let minutes = stopEvent.getIn(date: context.date)
+                            Text("in \(minutes) min")
+                                .accessibilityLabel("Abfahrt in \(minutes) min")
+                        }
+                        .accessibilitySortPriority(1)
                     }
                 }
                 .font(.subheadline)

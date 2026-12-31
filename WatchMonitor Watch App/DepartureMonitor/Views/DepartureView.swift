@@ -9,6 +9,7 @@ import SwiftUI
 import HaltestellenmonitorKit
 
 struct DepartureView: View {
+    @Environment(\.scenePhase) private var scenePhase
     var stop: Stop
     @State private var searchText = ""
     @State private var stopEvents: [StopEvent] = []
@@ -30,7 +31,8 @@ struct DepartureView: View {
             }
         }
         .navigationTitle(stop.name)
-        .task(id: stop.id, priority: .userInitiated) {
+        .task(id: [AnyHashable(stop.stopID), AnyHashable(scenePhase == .background)], priority: .userInitiated) {
+            guard scenePhase != .background else { return }
             await getDeparture()
 
             while !Task.isCancelled {
