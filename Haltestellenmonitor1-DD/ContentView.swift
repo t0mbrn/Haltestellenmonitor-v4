@@ -52,6 +52,7 @@ struct ContentView: View {
         }
         .environment(\.horizontalSizeClass, .compact) // bottom tab bar on iPad
         .contentMargins(.top, 0, for: .scrollContent)
+        .minimizesTabBarOnScroll()
         /*.sheet(isPresented: $showingSheet, content: {
             NavigationStack {
                 SingleTripView(stop: openingStop, departure: openingDeparture)
@@ -79,6 +80,17 @@ struct ContentView: View {
 //            openingDeparture = Departure(Id: url.pathComponents[2], LineName: url.pathComponents[3], Direction: url.pathComponents[4], Mot: "", ScheduledTime: url.pathComponents[5])
 //
 //            showingSheet = true
+        }
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func minimizesTabBarOnScroll() -> some View {
+        if #available(iOS 26, *) {
+            tabBarMinimizeBehavior(.onScrollDown)
+        } else {
+            self
         }
     }
 }
