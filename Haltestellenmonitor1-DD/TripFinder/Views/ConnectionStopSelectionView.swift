@@ -127,7 +127,11 @@ struct ConnectionStopSelectionView: View {
                 }
             }
             Section(header: Text("Haltestellen")) {
-                List(searchResults, id: \.self) { stop in
+                let results = searchResults
+                if results.isEmpty {
+                    ContentUnavailableView.search(text: searchText)
+                }
+                List(results, id: \.self) { stop in
                     Button {
                         if filter.start {
                             filter.startStop = ConnectionStop(

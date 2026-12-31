@@ -18,7 +18,8 @@ struct StopsView: View {
 
     var body: some View {
         NavigationSplitView(columnVisibility: $visible) {
-            List(searchResults, id: \.self, selection: $stopManager.selectedStop) { stop in
+            let results = searchResults
+            List(results, id: \.self, selection: $stopManager.selectedStop) { stop in
                 ZStack {
                     NavigationLink(value: stop) {
                         EmptyView()
@@ -44,6 +45,11 @@ struct StopsView: View {
                         }
                         .tint(.yellow)
                     }
+                }
+            }
+            .overlay {
+                if results.isEmpty {
+                    ContentUnavailableView.search(text: searchText)
                 }
             }
             .navigationTitle("🚏 Haltestellen")

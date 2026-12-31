@@ -125,6 +125,9 @@ struct DepartureView: View {
                 }
             }
             Section {
+                if departures.isEmpty && !searchText.isEmpty {
+                    ContentUnavailableView.search(text: searchText)
+                }
                 ForEach(departures) { stopEvent in
                     departureRow(stopEvent)
                         .onAppear {

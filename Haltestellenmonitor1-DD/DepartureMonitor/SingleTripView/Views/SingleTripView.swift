@@ -46,6 +46,9 @@ struct SingleTripView: View {
                         .listRowBackground(Color.orange)
                     }
                     Section {
+                        if searchResults.isEmpty && !searchText.isEmpty {
+                            ContentUnavailableView.search(text: searchText)
+                        }
                         ForEach(searchResults, id: \.self) { stopSequenceItem in
                             ZStack {
                                 NavigationLink {
