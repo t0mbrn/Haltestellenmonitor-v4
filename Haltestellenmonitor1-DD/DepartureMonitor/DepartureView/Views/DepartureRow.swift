@@ -69,6 +69,8 @@ struct DepartureRow: View {
                         TimelineView(.everyMinute) { context in
                             let minutes = stopEvent.getIn(date: context.date)
                             Text("in \(minutes) min")
+                                .contentTransition(.numericText(value: Double(minutes)))
+                                .animation(.default, value: minutes)
                                 .accessibilityLabel("Abfahrt in \(minutes) min")
                         }
                         .accessibilitySortPriority(1)
