@@ -6,8 +6,10 @@
 //
 
 import SwiftUI
+import HaltestellenmonitorKit
 
 struct ContentView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject var locationManager: LocationManager = LocationManager()
     @StateObject var favoriteStops: FavoriteStop = FavoriteStop()
     @State private var searchText = ""
@@ -66,6 +68,11 @@ struct ContentView: View {
             }
         }
         .environmentObject(favoriteStops)
+        .onChange(of: scenePhase == .background) { _, isBackground in
+            if !isBackground {
+                locationManager.requestCurrentLocation()
+            }
+        }
     }
 
     var searchResults: [Stop] {

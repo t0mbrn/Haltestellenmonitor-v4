@@ -6,8 +6,10 @@
 //
 
 import SwiftUI
+import HaltestellenmonitorKit
 
 struct StopsView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject var locationManager: LocationManager
     @EnvironmentObject var favoriteStops: FavoriteStop
     @EnvironmentObject var stopManager: StopManager
@@ -65,6 +67,11 @@ struct StopsView: View {
         .navigationSplitViewStyle(.balanced)
         .onAppear {
             locationManager.requestLocation()
+        }
+        .onChange(of: scenePhase == .background) { _, isBackground in
+            if !isBackground {
+                locationManager.requestCurrentLocation()
+            }
         }
         .onOpenURL { url in
             goToStop(url: url)

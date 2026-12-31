@@ -6,8 +6,10 @@
 //
 
 import SwiftUI
+import HaltestellenmonitorKit
 
 struct DepartureView: View {
+    @Environment(\.scenePhase) private var scenePhase
     var stop: Stop
     @State private var searchText = ""
     @State private var stopEvents: [StopEvent] = []
@@ -16,7 +18,7 @@ struct DepartureView: View {
     var body: some View {
         Group {
             if isLoaded {
-                List(searchResults.sorted { ($0.departureTimeEstimated ?? $0.departureTimePlanned) < ($1.departureTimeEstimated ?? $1.departureTimePlanned) }, id: \.self) { stopEvent in
+                List(searchResults.sorted { $0.departureTime < $1.departureTime }, id: \.self) { stopEvent in
                     NavigationLink {
                         SingleTripView(stop: stop, stopEvent: stopEvent)
                     } label: {
@@ -29,7 +31,8 @@ struct DepartureView: View {
             }
         }
         .navigationTitle(stop.name)
-        .task(id: stop.id, priority: .userInitiated) {
+        .task(id: [AnyHashable(stop.stopID), AnyHashable(scenePhase == .background)], priority: .userInitiated) {
+            guard scenePhase != .background else { return }
             await getDeparture()
 
             while !Task.isCancelled {
@@ -59,19 +62,10 @@ struct DepartureView: View {
     }
 
     func getDeparture() async {
-        let url = URL(string: "https://efa.vvo-online.de/std3/trias/XML_DM_REQUEST")!
-        var request = URLRequest(url: url, timeoutInterval: 20)
-        request.httpMethod = "POST"
-
-        request.httpBody = createDepartureRequest(stopId: stop.gid, itdDate: getDateStampURL(), itdTime: getTimeStampURL()).data(using: .utf8)
-        request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-
         do {
-            let (content, _) = try await URLSession.shared.data(for: request)
-            let stopEventContainer = try JSONDecoder().decode(StopEventContainer.self, from: content)
+            let stopEvents = try await fetchDepartures(stopId: stop.gid)
             await MainActor.run {
-                self.stopEvents = stopEventContainer.stopEvents ?? []
+                self.stopEvents = stopEvents
                 self.isLoaded = true
             }
         } catch {
