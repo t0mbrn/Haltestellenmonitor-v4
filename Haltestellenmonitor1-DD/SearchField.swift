@@ -4,6 +4,7 @@ struct SearchField: ViewModifier {
     @Binding var text: String
     let focusOnAppear: Bool
     @State private var isPresented: Bool
+    @State private var isScrolled = false
     @FocusState private var isFocused: Bool
 
     init(text: Binding<String>, focusOnAppear: Bool = false) {
@@ -17,7 +18,19 @@ struct SearchField: ViewModifier {
         if #available(iOS 26, *), UIDevice.current.userInterfaceIdiom == .phone {
             content
                 .scrollDismissesKeyboard(.immediately)
-                .safeAreaBar(edge: .bottom) { field }
+                .safeAreaBar(edge: .bottom) {
+                    let isHidden = isScrolled && text.isEmpty && !isFocused
+                    field
+                        .opacity(isHidden ? 0 : 1)
+                        .offset(y: isHidden ? 40 : 0)
+                        .animation(.smooth, value: isHidden)
+                }
+                // the tab bar also only comes back at the top
+                .onScrollGeometryChange(for: Bool.self) {
+                    $0.contentOffset.y + $0.contentInsets.top > 20
+                } action: { _, isScrolled in
+                    self.isScrolled = isScrolled
+                }
                 .onAppear {
                     if focusOnAppear { isFocused = true }
                 }
