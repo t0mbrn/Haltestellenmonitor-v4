@@ -8,10 +8,11 @@
 import SwiftUI
 import HaltestellenmonitorKit
 
-private var timeFrameWidth: CGFloat = 60
-
 struct PartialRouteRow: View {
     var partialRoute: PartialRoute
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .subheadline) private var timeFrameWidth: CGFloat = 60
+    @ScaledMetric(relativeTo: .headline) private var iconWidth: CGFloat = 20
 
     var body: some View {
         VStack(spacing: 0) {
@@ -26,13 +27,13 @@ struct PartialRouteRow: View {
                 }
                 HStack {
                     partialRoute.getIconText()
-                        .frame(width: 20.0, alignment: .center)
+                        .frame(width: iconWidth, alignment: .center)
                         .accessibilityLabel(partialRoute.getAccessibilityLabel())
                         .accessibilitySortPriority(5)
 
                     Text(partialRoute.getName())
                         .font(.headline)
-                        .lineLimit(1)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilitySortPriority(5)
                 }
@@ -40,7 +41,8 @@ struct PartialRouteRow: View {
                 Text(partialRoute.getFirstPlatform() ?? "")
                     .foregroundColor(.gray)
                     .font(.footnote)
-                    .frame(width: 45, alignment: .trailing)
+                    .fixedSize()
+                    .frame(minWidth: 45, alignment: .trailing)
                     .accessibilitySortPriority(4)
 
             }
@@ -79,7 +81,8 @@ struct PartialRouteRow: View {
                 Text(partialRoute.getLastPlatform() ?? "")
                     .foregroundColor(.gray)
                     .font(.footnote)
-                    .frame(width: 45, alignment: .trailing)
+                    .fixedSize()
+                    .frame(minWidth: 45, alignment: .trailing)
                     .accessibilitySortPriority(2)
 
             }
@@ -100,6 +103,7 @@ struct PartialRouteRow_Previews: PreviewProvider {
 struct PartialRouteRowWaitingTime: View {
     var time: Int
     var text: String = "Wartezeit"
+    @ScaledMetric(relativeTo: .subheadline) private var timeFrameWidth: CGFloat = 60
 
     var body: some View {
         HStack {

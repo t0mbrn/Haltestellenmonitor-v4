@@ -40,6 +40,7 @@ struct DepartureView: View {
             await getDeparture(reset: true)
         }
         .navigationTitle(Text("🚏 \(stop.name)").accessibilityLabel("Haltestelle \(stop.name)"))
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             Button {
                 if favoriteStops.isFavorite(stopID: stop.stopID) {
@@ -55,6 +56,7 @@ struct DepartureView: View {
                 }
             }
         }
+        .sensoryFeedback(.success, trigger: showingSuccessAlert) { $1 }
         .alert("Diese Abfahrt wird nun als Live-Aktivität angezeigt.", isPresented: $showingSuccessAlert) {
             Button {
                 // do nothing
@@ -88,7 +90,7 @@ struct DepartureView: View {
                 }
             }
         }
-        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always))
+        .modifier(SearchField(text: $searchText))
         .onChange(of: dateTime) {
             Task {
                 await getDeparture(reset: true)
@@ -109,7 +111,7 @@ struct DepartureView: View {
                 DisclosureGroup("Verkehrsmittel") {
                     DepartureDisclosureSection()
                 }
-                HStack {
+                AdaptiveStack {
                     DatePicker(selection: $dateTime, in: Date()...) {
                         Text("Zeit").accessibilityHint("Bei Bedarf hier gewünschten Zeitpunkt einstellen")
                     }
@@ -120,9 +122,13 @@ struct DepartureView: View {
                         Text("Jetzt")
                             .accessibilityHint("Auf aktuellen Zeitpunkt zurücksetzen")
                     }
+                    .padding(.leading, 8)
                 }
             }
             Section {
+                if departures.isEmpty && !searchText.isEmpty {
+                    ContentUnavailableView.search(text: searchText)
+                }
                 ForEach(departures) { stopEvent in
                     departureRow(stopEvent)
                         .onAppear {
@@ -155,7 +161,7 @@ struct DepartureView: View {
                 Button {
                     startActivity(stopEvent: stopEvent)
                 } label: {
-                    Label("", systemImage: "pin")
+                    Label("Live-Aktivität starten", systemImage: "pin")
                 }
                 .tint(.yellow)
             }
@@ -192,7 +198,7 @@ struct DepartureView: View {
                     DepartureDisclosureSection()
                 }
 
-                HStack {
+                AdaptiveStack {
                     DatePicker("Zeit", selection: $dateTime)
 
                     Button {
@@ -200,6 +206,7 @@ struct DepartureView: View {
                     } label: {
                         Text("Jetzt")
                     }
+                    .padding(.leading, 8)
                 }
             }
             .disabled(true)

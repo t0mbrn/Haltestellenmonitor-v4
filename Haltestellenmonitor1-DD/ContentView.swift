@@ -10,6 +10,7 @@ import BackgroundTasks
 import HaltestellenmonitorKit
 
 struct ContentView: View {
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State var selection = 1
     @State var oldSelection = 1
     @State var showingSheet = false
@@ -36,24 +37,28 @@ struct ContentView: View {
             }
             oldSelection = selection
         }) {
-            StopsView().tabItem {
+            StopsView().environment(\.horizontalSizeClass, horizontalSizeClass).tabItem {
                 Label("Abfahrten", systemImage: "h.circle")
             }.tag(1)
-            ConnectionView().tabItem {
+            ConnectionView().environment(\.horizontalSizeClass, horizontalSizeClass).tabItem {
                 Label("Verbindungen", systemImage: "app.connected.to.app.below.fill")
             }.tag(2)
-            MapView().tabItem {
+            MapView().environment(\.horizontalSizeClass, horizontalSizeClass).tabItem {
                 Label("Karte", systemImage: "map")
             }.tag(3)
-            About().tabItem {
+            About().environment(\.horizontalSizeClass, horizontalSizeClass).tabItem {
                 Label("Über", systemImage: "info.circle.fill")
             }.tag(4)
         }
+        .environment(\.horizontalSizeClass, .compact) // bottom tab bar on iPad
+        .contentMargins(.top, 0, for: .scrollContent)
+        .minimizesTabBarOnScroll()
         /*.sheet(isPresented: $showingSheet, content: {
             NavigationStack {
                 SingleTripView(stop: openingStop, departure: openingDeparture)
             }
         })*/
+        .sensoryFeedback(.success, trigger: favoriteStops.favorites.count) { $1 > $0 }
         .environmentObject(locationManager)
         .environmentObject(favoriteStops)
         .environmentObject(pushTokenHistory)
@@ -76,6 +81,17 @@ struct ContentView: View {
 //            openingDeparture = Departure(Id: url.pathComponents[2], LineName: url.pathComponents[3], Direction: url.pathComponents[4], Mot: "", ScheduledTime: url.pathComponents[5])
 //
 //            showingSheet = true
+        }
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func minimizesTabBarOnScroll() -> some View {
+        if #available(iOS 26, *) {
+            tabBarMinimizeBehavior(.onScrollDown)
+        } else {
+            self
         }
     }
 }

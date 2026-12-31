@@ -14,17 +14,13 @@ struct DepartureInfoView: View {
 
     var body: some View {
         // only use after check for stopEvent.infos exists
-        Group {
-            VStack {
-                List(stopEvent.infos!, id: \.self) { info in
-                    ForEach(info.infoLinks, id: \.self) { link in
-                        DepartureInfoViewRow(infoLink: link)
-                    }
-                }
-                .listStyle(PlainListStyle())
+        List(stopEvent.infos!, id: \.self) { info in
+            ForEach(info.infoLinks, id: \.self) { link in
+                DepartureInfoViewRow(infoLink: link)
             }
         }
         .navigationTitle("Meldungen für \(stopEvent.getName())")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

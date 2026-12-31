@@ -46,6 +46,9 @@ struct SingleTripView: View {
                         .listRowBackground(Color.orange)
                     }
                     Section {
+                        if searchResults.isEmpty && !searchText.isEmpty {
+                            ContentUnavailableView.search(text: searchText)
+                        }
                         ForEach(searchResults, id: \.self) { stopSequenceItem in
                             ZStack {
                                 NavigationLink {
@@ -80,6 +83,7 @@ struct SingleTripView: View {
             await getSingleTrip()
         }
         .navigationTitle("\(stopEvent.getIcon()) \(stopEvent.getName())")
+        .navigationBarTitleDisplayMode(.inline)
         .task(id: [AnyHashable(stopEvent.id), AnyHashable(scenePhase == .background)], priority: .userInitiated) {
             guard scenePhase != .background else { return }
             await getSingleTrip()
@@ -96,6 +100,7 @@ struct SingleTripView: View {
                 }
             }
         }
+        .sensoryFeedback(.success, trigger: showingSuccessAlert) { $1 }
         .alert("Diese Abfahrt wird nun als Live-Aktivität angezeigt.", isPresented: $showingSuccessAlert) {
             Button {
                 // do nothing
@@ -115,11 +120,11 @@ struct SingleTripView: View {
                 Button {
                     startActivity()
                 } label: {
-                    Label("", systemImage: "pin")
+                    Label("Live-Aktivität starten", systemImage: "pin")
                 }
             }
         }
-        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always))
+        .modifier(SearchField(text: $searchText))
     }
 
     var searchResults: [StopSequenceItem] {

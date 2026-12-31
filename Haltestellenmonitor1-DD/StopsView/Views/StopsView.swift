@@ -18,7 +18,8 @@ struct StopsView: View {
 
     var body: some View {
         NavigationSplitView(columnVisibility: $visible) {
-            List(searchResults, id: \.self, selection: $stopManager.selectedStop) { stop in
+            let results = searchResults
+            List(results, id: \.self, selection: $stopManager.selectedStop) { stop in
                 ZStack {
                     NavigationLink(value: stop) {
                         EmptyView()
@@ -46,7 +47,13 @@ struct StopsView: View {
                     }
                 }
             }
+            .overlay {
+                if results.isEmpty {
+                    ContentUnavailableView.search(text: searchText)
+                }
+            }
             .navigationTitle("🚏 Haltestellen")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 Button {
                     locationManager.requestCurrentLocation()
@@ -54,7 +61,7 @@ struct StopsView: View {
                     Label("Position aktualisieren", systemImage: "location")
                 }
             }
-            .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always))
+            .modifier(SearchField(text: $searchText))
         } detail: {
             if stopManager.selectedStop == nil {
                 EmptyView()

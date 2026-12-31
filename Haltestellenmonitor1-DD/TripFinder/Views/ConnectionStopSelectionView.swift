@@ -25,18 +25,12 @@ struct ConnectionStopSelectionView: View {
     @State private var contactName = ""
     @State private var addresses: [CNLabeledValue<CNPostalAddress>] = []
     
-    @State private var isSearchFieldFocused: Bool = true
-    
     var body: some View {
         NavigationStack {
             viewBody()
-                .searchable(
-                    text: $searchText,
-                    isPresented: $isSearchFieldFocused,
-                    placement: .navigationBarDrawer(displayMode: .always)
-                )
+                .modifier(SearchField(text: $searchText, focusOnAppear: true))
       
-        }  .dynamicTypeSize(.medium ... .large)
+        }
             .task(id: searchText) {
                 changePlace()
             }
@@ -60,20 +54,13 @@ struct ConnectionStopSelectionView: View {
                         break
                     }
                 }
-                .dynamicTypeSize(.medium ... .large)
             }
     }
     func viewBody() -> some View {
         return  Form {
             Section {
                 if addressString != "" {
-                    HStack {
-                        Text("🏘️ \(addressString)")
-                            .lineLimit(1)
-                        Spacer()
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture {
+                    Button {
                         if filter.start {
                             filter.startStop = ConnectionStop(
                                 displayName: addressString,
@@ -92,74 +79,93 @@ struct ConnectionStopSelectionView: View {
                             )
                         }
                         dismiss()
+                    } label: {
+                        HStack {
+                            Text("🏘️ \(addressString)")
+                                .lineLimit(1)
+                            Spacer()
+                        }
+                        .contentShape(Rectangle())
                     }
+                    .tint(.primary)
                 }
-                HStack {
-                    if contactName != "" {
-                        Text("📒 \(contactName)")
-                            .lineLimit(1)
-                    } else {
-                        Text("📒 Kontakt auswählen")
-                            .foregroundColor(Color.gray)
-                            .lineLimit(1)
-                    }
-                    Spacer()
-                }
-                .contentShape(Rectangle())
-                .onTapGesture {
+                Button {
                     showPicker.toggle()
+                } label: {
+                    HStack {
+                        if contactName != "" {
+                            Text("📒 \(contactName)")
+                                .lineLimit(1)
+                        } else {
+                            Text("📒 Kontakt auswählen")
+                                .foregroundColor(Color.gray)
+                                .lineLimit(1)
+                        }
+                        Spacer()
+                    }
+                    .contentShape(Rectangle())
                 }
+                .tint(.primary)
             }
             if addresses.count > 0 {
                 Section(header: Text("Kontakt-Adressen")) {
                     List(addresses, id: \.self) { labeledAddress in
-                        HStack {
-                            Text(
-                                "\(labeledAddress.value.street), \(labeledAddress.value.postalCode) \(labeledAddress.value.city)"
-                            )
-                            .lineLimit(1)
-                            Spacer()
-                        }
-                        .contentShape(Rectangle())
-                        .onTapGesture {
+                        Button {
                             selectContactAddress(address: labeledAddress.value)
+                        } label: {
+                            HStack {
+                                Text(
+                                    "\(labeledAddress.value.street), \(labeledAddress.value.postalCode) \(labeledAddress.value.city)"
+                                )
+                                .lineLimit(1)
+                                Spacer()
+                            }
+                            .contentShape(Rectangle())
                         }
+                        .tint(.primary)
                     }
                 }
             }
             Section(header: Text("Haltestellen")) {
-                List(searchResults, id: \.self) { stop in
-                    StopRow(stop: stop)
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            if filter.start {
-                                filter.startStop = ConnectionStop(
-                                    displayName: stop.getFullName(),
-                                    stop: stop
-                                )
-                            } else {
-                                filter.endStop = ConnectionStop(
-                                    displayName: stop.getFullName(),
-                                    stop: stop
-                                )
-                            }
-                            dismiss()
+                let results = searchResults
+                if results.isEmpty {
+                    ContentUnavailableView.search(text: searchText)
+                }
+                List(results, id: \.self) { stop in
+                    Button {
+                        if filter.start {
+                            filter.startStop = ConnectionStop(
+                                displayName: stop.getFullName(),
+                                stop: stop
+                            )
+                        } else {
+                            filter.endStop = ConnectionStop(
+                                displayName: stop.getFullName(),
+                                stop: stop
+                            )
                         }
+                        dismiss()
+                    } label: {
+                        StopRow(stop: stop)
+                            .contentShape(Rectangle())
+                    }
+                    .tint(.primary)
                 }
             }
         }
         .navigationTitle(filter.start ? "🏠 Startpunkt" : "🏠 Zielpunkt")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: ToolbarItemPlacement.cancellationAction) {
                 Button("Schließen") {
                     dismiss()
                 }
             }
-            ToolbarItem(placement: ToolbarItemPlacement.confirmationAction) {
+            ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     locationManager.requestCurrentLocation()
                 } label: {
-                    Label("", systemImage: "location")
+                    Label("Position aktualisieren", systemImage: "location")
                 }
             }
         }
