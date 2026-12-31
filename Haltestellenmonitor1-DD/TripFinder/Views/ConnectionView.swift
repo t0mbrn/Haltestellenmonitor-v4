@@ -95,6 +95,18 @@ struct ConnectionView: View {
         .environmentObject(departureFilter)
     }
 
+    private func stopLabel(_ title: String, stop: ConnectionStop?) -> some View {
+        AdaptiveStack {
+            Text(title)
+            Spacer(minLength: 0)
+            Text(stop?.displayName ?? "Keine Auswahl")
+                .foregroundStyle(.secondary)
+        }
+        .lineLimit(1)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+
     func listView() -> some View {
         Form {
             Section {
@@ -128,12 +140,7 @@ struct ConnectionView: View {
                         filter.start = true
                         showingSheet = true
                     } label: {
-                        LabeledContent("Startpunkt") {
-                            Text(filter.startStop?.displayName ?? "Keine Auswahl")
-                                .lineLimit(1)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
+                        stopLabel("Startpunkt", stop: filter.startStop)
                     }
                     .buttonStyle(.plain)
 
@@ -157,12 +164,7 @@ struct ConnectionView: View {
                         filter.start = false
                         showingSheet = true
                     } label: {
-                        LabeledContent("Zielpunkt") {
-                            Text(filter.endStop?.displayName ?? "Keine Auswahl")
-                                .lineLimit(1)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
+                        stopLabel("Zielpunkt", stop: filter.endStop)
                     }
                     .buttonStyle(.plain)
 
@@ -186,7 +188,7 @@ struct ConnectionView: View {
                 }
 
                 VStack(alignment: .leading) {
-                    HStack {
+                    AdaptiveStack {
                         DatePicker("Zeit", selection: $dateTime, in: minDate...)
                         Button {
                             dateTime = Date.now
@@ -208,7 +210,7 @@ struct ConnectionView: View {
             }
 
             Section {
-                HStack {
+                AdaptiveStack {
                     Button("Verbindung als Favorit speichern", systemImage: "heart") {
                         showingSaveAlert.toggle()
                     }

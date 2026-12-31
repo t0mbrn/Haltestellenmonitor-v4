@@ -149,6 +149,7 @@ struct MapViewNew: View {
                 MapCompass(scope: mapScope)
             }
             .buttonBorderShape(.circle)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .padding(.trailing, 16)
             .padding(.top, 8)
         }

@@ -110,7 +110,7 @@ struct DepartureView: View {
                 DisclosureGroup("Verkehrsmittel") {
                     DepartureDisclosureSection()
                 }
-                HStack {
+                AdaptiveStack {
                     DatePicker(selection: $dateTime, in: Date()...) {
                         Text("Zeit").accessibilityHint("Bei Bedarf hier gewünschten Zeitpunkt einstellen")
                     }
@@ -194,7 +194,7 @@ struct DepartureView: View {
                     DepartureDisclosureSection()
                 }
 
-                HStack {
+                AdaptiveStack {
                     DatePicker("Zeit", selection: $dateTime)
 
                     Button {
