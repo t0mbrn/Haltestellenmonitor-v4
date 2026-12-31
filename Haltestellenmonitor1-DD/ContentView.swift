@@ -51,6 +51,7 @@ struct ContentView: View {
             }.tag(4)
         }
         .environment(\.horizontalSizeClass, .compact) // bottom tab bar on iPad
+        .contentMargins(.top, 0, for: .scrollContent)
         /*.sheet(isPresented: $showingSheet, content: {
             NavigationStack {
                 SingleTripView(stop: openingStop, departure: openingDeparture)
