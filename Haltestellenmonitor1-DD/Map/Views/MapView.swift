@@ -34,6 +34,7 @@ struct MapViewNew: View {
 
     @State private var isSatellite = false
     @Namespace private var mapScope
+    @Namespace private var zoom
     @State var visibleStops: [Stop] = []
     @State var clusteredStops: [ClusterAnnonation] = []
 
@@ -116,10 +117,11 @@ struct MapViewNew: View {
             if clusteredStops.isEmpty {
                 ForEach(visibleStops) { stop in
                     Annotation(stop.name, coordinate: stop.coordinates) {
-                        NavigationLink(destination: DepartureView(stop: stop)) {
+                        NavigationLink(destination: DepartureView(stop: stop).zoomTransition(from: stop.stopID, in: zoom)) {
                             Image(systemName: "h.circle.fill")
                                 .foregroundColor(Color("MapColor"))
                                 .background(Circle().fill(Color(.systemBackground)) .shadow(radius: 1))
+                                .zoomSource(id: stop.stopID, in: zoom)
                         }
                     }
                 }
@@ -183,6 +185,26 @@ struct MapViewNew: View {
 
         return coordinate.latitude >= latMin && coordinate.latitude <= latMax &&
         coordinate.longitude >= lonMin && coordinate.longitude <= lonMax
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func zoomSource(id: Int, in namespace: Namespace.ID) -> some View {
+        if #available(iOS 18, *) {
+            matchedTransitionSource(id: id, in: namespace)
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func zoomTransition(from id: Int, in namespace: Namespace.ID) -> some View {
+        if #available(iOS 18, *) {
+            navigationTransition(.zoom(sourceID: id, in: namespace))
+        } else {
+            self
+        }
     }
 }
 
