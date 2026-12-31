@@ -120,7 +120,7 @@ struct SingleTripView: View {
                 }
             }
         }
-        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always))
+        .modifier(SearchField(text: $searchText))
     }
 
     var searchResults: [StopSequenceItem] {

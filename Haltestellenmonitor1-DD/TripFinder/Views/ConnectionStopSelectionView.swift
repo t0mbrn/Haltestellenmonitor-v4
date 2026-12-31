@@ -25,16 +25,10 @@ struct ConnectionStopSelectionView: View {
     @State private var contactName = ""
     @State private var addresses: [CNLabeledValue<CNPostalAddress>] = []
     
-    @State private var isSearchFieldFocused: Bool = true
-    
     var body: some View {
         NavigationStack {
             viewBody()
-                .searchable(
-                    text: $searchText,
-                    isPresented: $isSearchFieldFocused,
-                    placement: .navigationBarDrawer(displayMode: .always)
-                )
+                .modifier(SearchField(text: $searchText, focusOnAppear: true))
       
         }
             .task(id: searchText) {

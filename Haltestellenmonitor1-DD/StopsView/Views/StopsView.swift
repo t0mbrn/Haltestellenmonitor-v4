@@ -10,7 +10,6 @@ import HaltestellenmonitorKit
 
 struct StopsView: View {
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @EnvironmentObject var locationManager: LocationManager
     @EnvironmentObject var favoriteStops: FavoriteStop
     @EnvironmentObject var stopManager: StopManager
@@ -56,7 +55,7 @@ struct StopsView: View {
                     Label("Position aktualisieren", systemImage: "location")
                 }
             }
-            .modifier(StopSearch(text: $searchText, isCompact: horizontalSizeClass == .compact))
+            .modifier(SearchField(text: $searchText))
         } detail: {
             if stopManager.selectedStop == nil {
                 EmptyView()
@@ -115,51 +114,6 @@ struct StopsView: View {
         } else {
             return stops.filter { $0.getFullName().lowercased().contains(searchText.lowercased()) }
         }
-    }
-}
-
-private struct StopSearch: ViewModifier {
-    @FocusState private var isFocused: Bool
-    @Binding var text: String
-    let isCompact: Bool
-
-    func body(content: Content) -> some View {
-        // The system's bottom search field ends up behind the tab bar here
-        if #available(iOS 26, *), isCompact {
-            content
-                .scrollDismissesKeyboard(.immediately)
-                .safeAreaBar(edge: .bottom) { field }
-        } else {
-            content.searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always))
-        }
-    }
-
-    @available(iOS 26, *)
-    private var field: some View {
-        HStack {
-            Image(systemName: "magnifyingglass")
-                .accessibilityHidden(true)
-            TextField("Suchen", text: $text, prompt: Text("Suchen").foregroundStyle(Color.primary.opacity(0.6)))
-                .focused($isFocused)
-                .autocorrectionDisabled()
-                .submitLabel(.search)
-            if !text.isEmpty {
-                Button {
-                    text = ""
-                } label: {
-                    Label("Suche löschen", systemImage: "xmark.circle.fill")
-                        .labelStyle(.iconOnly)
-                        .foregroundStyle(.secondary)
-                }
-            }
-        }
-        .padding(.horizontal)
-        .frame(minHeight: 48)
-        .contentShape(.capsule)
-        .onTapGesture { isFocused = true }
-        .glassEffect(.regular.interactive())
-        .padding(.horizontal, 20)
-        .padding(.bottom, 8)
     }
 }
 

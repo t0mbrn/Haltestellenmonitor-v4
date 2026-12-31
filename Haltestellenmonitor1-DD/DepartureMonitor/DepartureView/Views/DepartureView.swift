@@ -89,7 +89,7 @@ struct DepartureView: View {
                 }
             }
         }
-        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always))
+        .modifier(SearchField(text: $searchText))
         .onChange(of: dateTime) {
             Task {
                 await getDeparture(reset: true)
