@@ -25,11 +25,15 @@ class Provider: AppIntentTimelineProvider {
 
     func snapshot(for configuration: ConfigurationAppIntent, in context: Context) async -> MonitorEntry {
         // TODO: stopEvents
-        MonitorEntry(date: Date(), configuration: configuration, stop: stops[0], stopEvents: [])
+        MonitorEntry(date: Date(), configuration: configuration, stop: stops.first, stopEvents: [])
     }
 
     func timeline(for configuration: ConfigurationAppIntent, in context: Context) async -> Timeline<MonitorEntry> {
-        let stop = await resolveStop(for: configuration)
+        guard let stop = await resolveStop(for: configuration) else {
+            // no stop list yet; the app reloads the widget after the download
+            let entry = MonitorEntry(date: .now, configuration: configuration, stop: nil, stopEvents: nil)
+            return Timeline(entries: [entry], policy: .never)
+        }
 
         guard let stopEvents = try? await fetchDepartures(stopId: stop.gid) else {
             print("Widget: departure request failed")
@@ -43,8 +47,8 @@ class Provider: AppIntentTimelineProvider {
         return Timeline(entries: entries, policy: .atEnd)
     }
 
-    private func resolveStop(for configuration: ConfigurationAppIntent) async -> Stop {
-        let fallback = Stop.getByGID(gid: "de:14612:28")!
+    private func resolveStop(for configuration: ConfigurationAppIntent) async -> Stop? {
+        let fallback = Stop.getByGID(gid: "de:14612:28")
 
         guard configuration.favoriteFilter == .true else {
             return Stop.getBystopID(stopID: configuration.stopType?.id ?? "0") ?? fallback

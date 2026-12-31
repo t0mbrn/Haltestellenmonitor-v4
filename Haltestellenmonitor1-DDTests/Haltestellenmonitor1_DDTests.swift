@@ -20,6 +20,18 @@ final class Haltestellenmonitor1_DDTests: XCTestCase {
         try JSONDecoder.efa.decode(StopEventContainer.self, from: fixture("efa_departures.json")).stopEvents ?? []
     }
 
+    // MARK: Stop list
+
+    func testDecodesVVOStops() throws {
+        let json = """
+        [{"id": "33000028", "gid": "de:14612:28", "name": "Hauptbahnhof", "place": "Dresden", "x": "13.7", "y": "51.0", "Lines": []},
+         {"id": "4", "gid": "d", "name": "Ohne Koordinaten", "place": "Pirna", "x": "", "y": ""}]
+        """
+        let stops = try decodeVVOStops(Data(json.utf8))
+        XCTAssertEqual(stops.map(\.stopID), [33000028])
+        XCTAssertEqual(stops.first?.getFullName(), "Hauptbahnhof Dresden")
+    }
+
     // MARK: EFA departures
 
     func testDecodesDepartureDates() throws {

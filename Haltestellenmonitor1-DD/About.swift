@@ -6,8 +6,17 @@
 //
 
 import SwiftUI
+import HaltestellenmonitorKit
 
 struct About: View {
+    @EnvironmentObject var locationManager: LocationManager
+    @State private var updateDate = stopsUpdateDate
+    @State private var isUpdating = false
+    @State private var showUpdateError = false
+    #if DEBUG
+    @State private var showWelcome = false
+    #endif
+
     var body: some View {
         NavigationStack {
             Form {
@@ -17,6 +26,28 @@ struct About: View {
                         Spacer()
                         Text("\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unbekannt") (\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "Unbekannt"))")
                     }.accessibilityElement(children: .combine)
+                }
+
+                Section(header: Text("Haltestellen")) {
+                    LabeledContent("Zuletzt aktualisiert") {
+                        if let updateDate {
+                            Text(updateDate, format: .dateTime.day().month().year().hour().minute())
+                        } else {
+                            Text("Noch nie")
+                        }
+                    }
+                    Button {
+                        Task { await updateStopList() }
+                    } label: {
+                        HStack {
+                            Text("Jetzt aktualisieren")
+                            Spacer()
+                            if isUpdating {
+                                ProgressView()
+                            }
+                        }
+                    }
+                    .disabled(isUpdating)
                 }
 
                 Section(header: Text("Kontakt")) {
@@ -42,15 +73,46 @@ struct About: View {
                         .accessibilityHint("GitHub Repository mit Quellcode zur App aufrufen")
                     }
                 }
+
+                #if DEBUG
+                Section(header: Text(verbatim: "Debug")) {
+                    Button {
+                        showWelcome = true
+                    } label: {
+                        Text(verbatim: "Willkommensbildschirm zeigen")
+                    }
+                }
+                .fullScreenCover(isPresented: $showWelcome) {
+                    WelcomeView(isStarted: false) {
+                        Color.clear.onAppear { showWelcome = false }
+                    }
+                }
+                #endif
             }
             .navigationTitle("Über")
             .navigationBarTitleDisplayMode(.inline)
+            .onAppear {
+                updateDate = stopsUpdateDate
+            }
+            .alert("Die Haltestellen konnten nicht aktualisiert werden.", isPresented: $showUpdateError) {}
+        }
+    }
+
+    private func updateStopList() async {
+        isUpdating = true
+        defer { isUpdating = false }
+        do {
+            try await updateStops()
+            updateDate = stopsUpdateDate
+            locationManager.requestCurrentLocation() // sets the distances of new stops
+        } catch {
+            showUpdateError = true
         }
     }
 }
 
 struct Contact_Previews: PreviewProvider {
     static var previews: some View {
-        About()
+        About().environmentObject(LocationManager())
     }
 }

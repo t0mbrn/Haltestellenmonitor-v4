@@ -68,6 +68,10 @@ struct ContentView: View {
             }
         }
         .environmentObject(favoriteStops)
+        .task(id: scenePhase) {
+            guard scenePhase == .active, stopsAreOutdated, (try? await updateStops()) != nil else { return }
+            locationManager.requestCurrentLocation() // sets the distances of new stops
+        }
         .onChange(of: scenePhase == .background) { _, isBackground in
             if !isBackground {
                 locationManager.requestCurrentLocation()

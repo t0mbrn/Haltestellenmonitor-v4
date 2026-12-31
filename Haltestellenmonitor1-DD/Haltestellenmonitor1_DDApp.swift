@@ -7,6 +7,7 @@
 
 import SwiftUI
 import WidgetKit
+import HaltestellenmonitorKit
 
 @main
 struct Haltestellenmonitor1_DDApp: App {
@@ -14,7 +15,9 @@ struct Haltestellenmonitor1_DDApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            WelcomeView(isStarted: !stops.isEmpty) {
+                ContentView()
+            }
         }
         .onChange(of: scenePhase) { newPhase in
             if newPhase == .active {
