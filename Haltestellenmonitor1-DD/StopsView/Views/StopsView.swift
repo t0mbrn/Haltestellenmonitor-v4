@@ -47,6 +47,7 @@ struct StopsView: View {
                 }
             }
             .navigationTitle("🚏 Haltestellen")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 Button {
                     locationManager.requestCurrentLocation()

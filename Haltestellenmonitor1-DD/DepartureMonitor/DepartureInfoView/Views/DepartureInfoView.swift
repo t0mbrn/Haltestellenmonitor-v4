@@ -25,6 +25,7 @@ struct DepartureInfoView: View {
             }
         }
         .navigationTitle("Meldungen für \(stopEvent.getName())")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

@@ -43,6 +43,7 @@ struct ConnectionView: View {
                     })
             }
             .navigationTitle("🏘️ Verbindungen")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: ToolbarItemPlacement.cancellationAction) {
                     if isLoading {

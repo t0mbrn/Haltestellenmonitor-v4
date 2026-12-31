@@ -40,6 +40,7 @@ struct DepartureView: View {
             await getDeparture(reset: true)
         }
         .navigationTitle(Text("🚏 \(stop.name)").accessibilityLabel("Haltestelle \(stop.name)"))
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             Button {
                 if favoriteStops.isFavorite(stopID: stop.stopID) {

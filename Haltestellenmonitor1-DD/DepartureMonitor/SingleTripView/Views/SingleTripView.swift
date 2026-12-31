@@ -80,6 +80,7 @@ struct SingleTripView: View {
             await getSingleTrip()
         }
         .navigationTitle("\(stopEvent.getIcon()) \(stopEvent.getName())")
+        .navigationBarTitleDisplayMode(.inline)
         .task(id: [AnyHashable(stopEvent.id), AnyHashable(scenePhase == .background)], priority: .userInitiated) {
             guard scenePhase != .background else { return }
             await getSingleTrip()

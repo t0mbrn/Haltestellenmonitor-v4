@@ -149,6 +149,7 @@ struct ConnectionStopSelectionView: View {
             }
         }
         .navigationTitle(filter.start ? "🏠 Startpunkt" : "🏠 Zielpunkt")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: ToolbarItemPlacement.cancellationAction) {
                 Button("Schließen") {

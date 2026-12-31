@@ -44,6 +44,7 @@ struct About: View {
                 }
             }
             .navigationTitle("Über")
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
 }
