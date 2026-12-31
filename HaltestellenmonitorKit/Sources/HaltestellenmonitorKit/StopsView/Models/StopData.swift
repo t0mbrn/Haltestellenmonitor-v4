@@ -7,7 +7,7 @@
 
 import Foundation
 
-public var stops: [Stop] = load("stops.json", bundle: .module)
+public var stops: [Stop] = loadStops()
 
 public func load<T: Decodable>(_ filename: String, bundle: Bundle = .main, decoder: JSONDecoder = JSONDecoder()) -> T {
     let data: Data

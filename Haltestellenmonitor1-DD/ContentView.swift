@@ -11,6 +11,7 @@ import HaltestellenmonitorKit
 
 struct ContentView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.scenePhase) private var scenePhase
     @State var selection = 1
     @State var oldSelection = 1
     @State var showingSheet = false
@@ -59,6 +60,10 @@ struct ContentView: View {
             }
         })*/
         .sensoryFeedback(.success, trigger: favoriteStops.favorites.count) { $1 > $0 }
+        .task(id: scenePhase) {
+            guard scenePhase == .active, stopsAreOutdated, (try? await updateStops()) != nil else { return }
+            locationManager.requestCurrentLocation() // sets the distances of new stops
+        }
         .environmentObject(locationManager)
         .environmentObject(favoriteStops)
         .environmentObject(pushTokenHistory)
