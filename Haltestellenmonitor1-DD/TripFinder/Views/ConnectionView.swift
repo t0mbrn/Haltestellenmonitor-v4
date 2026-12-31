@@ -91,6 +91,7 @@ struct ConnectionView: View {
                 DepartureView(stop: stop)
             }
         }
+        .sensoryFeedback(.success, trigger: favoriteConnections.favorites.count) { $1 > $0 }
         .environmentObject(filter)
         .environmentObject(departureFilter)
     }

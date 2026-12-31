@@ -58,6 +58,7 @@ struct ContentView: View {
                 SingleTripView(stop: openingStop, departure: openingDeparture)
             }
         })*/
+        .sensoryFeedback(.success, trigger: favoriteStops.favorites.count) { $1 > $0 }
         .environmentObject(locationManager)
         .environmentObject(favoriteStops)
         .environmentObject(pushTokenHistory)

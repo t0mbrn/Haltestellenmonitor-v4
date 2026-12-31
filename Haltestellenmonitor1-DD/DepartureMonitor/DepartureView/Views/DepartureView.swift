@@ -56,6 +56,7 @@ struct DepartureView: View {
                 }
             }
         }
+        .sensoryFeedback(.success, trigger: showingSuccessAlert) { $1 }
         .alert("Diese Abfahrt wird nun als Live-Aktivität angezeigt.", isPresented: $showingSuccessAlert) {
             Button {
                 // do nothing
