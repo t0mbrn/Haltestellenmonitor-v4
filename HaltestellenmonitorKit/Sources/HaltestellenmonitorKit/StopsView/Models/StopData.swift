@@ -7,7 +7,16 @@
 
 import Foundation
 
-public var stops: [Stop] = loadStops()
+private var loadedStops = loadStops()
+
+public var stops: [Stop] {
+    get {
+        // the widget can start before the app has downloaded the list
+        if loadedStops.isEmpty { loadedStops = loadStops() }
+        return loadedStops
+    }
+    set { loadedStops = newValue }
+}
 
 public func load<T: Decodable>(_ filename: String, bundle: Bundle = .main, decoder: JSONDecoder = JSONDecoder()) -> T {
     let data: Data

@@ -6,12 +6,15 @@
 //
 
 import SwiftUI
+import HaltestellenmonitorKit
 
 @main
 struct WatchMonitor_Watch_AppApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            StopsLoader {
+                ContentView()
+            }
                 .dynamicTypeSize(.medium ... .large)
         }
     }

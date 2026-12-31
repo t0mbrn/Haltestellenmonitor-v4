@@ -13,6 +13,9 @@ struct About: View {
     @State private var updateDate = stopsUpdateDate
     @State private var isUpdating = false
     @State private var showUpdateError = false
+    #if DEBUG
+    @State private var showWelcome = false
+    #endif
 
     var body: some View {
         NavigationStack {
@@ -70,6 +73,21 @@ struct About: View {
                         .accessibilityHint("GitHub Repository mit Quellcode zur App aufrufen")
                     }
                 }
+
+                #if DEBUG
+                Section(header: Text(verbatim: "Debug")) {
+                    Button {
+                        showWelcome = true
+                    } label: {
+                        Text(verbatim: "Willkommensbildschirm zeigen")
+                    }
+                }
+                .fullScreenCover(isPresented: $showWelcome) {
+                    WelcomeView(isStarted: false) {
+                        Color.clear.onAppear { showWelcome = false }
+                    }
+                }
+                #endif
             }
             .navigationTitle("Über")
             .navigationBarTitleDisplayMode(.inline)

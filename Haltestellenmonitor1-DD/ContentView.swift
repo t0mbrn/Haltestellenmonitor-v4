@@ -15,7 +15,6 @@ struct ContentView: View {
     @State var selection = 1
     @State var oldSelection = 1
     @State var showingSheet = false
-    @State var openingStop = stops[0]
     // @State var openingDeparture = departureM.Departures[0]
     @StateObject var locationManager = LocationManager()
     @StateObject var favoriteStops = FavoriteStop()

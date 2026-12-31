@@ -9,6 +9,6 @@ let package = Package(
         .library(name: "HaltestellenmonitorKit", targets: ["HaltestellenmonitorKit"])
     ],
     targets: [
-        .target(name: "HaltestellenmonitorKit", resources: [.copy("Resources/stops.json")])
+        .target(name: "HaltestellenmonitorKit")
     ]
 )

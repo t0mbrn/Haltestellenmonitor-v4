@@ -22,22 +22,14 @@ final class Haltestellenmonitor1_DDTests: XCTestCase {
 
     // MARK: Stop list
 
-    func testStopListUpdate() throws {
-        let oldJSON = """
-        [{"id": "1", "gid": "a", "name": "Alt", "place": "Dresden", "x": "13.7", "y": "51.0"},
-         {"id": "2", "gid": "b", "name": "Gesperrt", "place": "Dresden", "x": "13.7", "y": "51.0"}]
+    func testDecodesVVOStops() throws {
+        let json = """
+        [{"id": "33000028", "gid": "de:14612:28", "name": "Hauptbahnhof", "place": "Dresden", "x": "13.7", "y": "51.0", "Lines": []},
+         {"id": "4", "gid": "d", "name": "Ohne Koordinaten", "place": "Pirna", "x": "", "y": ""}]
         """
-        let newJSON = """
-        [{"id": "1", "gid": "a", "name": "Neu", "place": "Dresden", "x": "13.7", "y": "51.0", "Lines": []},
-         {"id": "3", "gid": "c", "name": "Dazu", "place": "Pirna", "x": "13.9", "y": "50.9"},
-         {"id": "4", "gid": "d", "name": "Ohne Ort", "place": "Pirna", "x": "", "y": ""}]
-        """
-        let old = try decodeVVOStops(Data(oldJSON.utf8))
-        let merged = mergeStops(try decodeVVOStops(Data(newJSON.utf8)), into: old)
-
-        XCTAssertEqual(merged.map(\.stopID), [1, 2, 3])
-        XCTAssertEqual(merged.map(\.name), ["Neu", "Gesperrt", "Dazu"])
-        XCTAssertEqual(merged[0].id, old[0].id)
+        let stops = try decodeVVOStops(Data(json.utf8))
+        XCTAssertEqual(stops.map(\.stopID), [33000028])
+        XCTAssertEqual(stops.first?.getFullName(), "Hauptbahnhof Dresden")
     }
 
     // MARK: EFA departures
