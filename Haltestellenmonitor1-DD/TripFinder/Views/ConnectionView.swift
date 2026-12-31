@@ -231,11 +231,10 @@ struct ConnectionView: View {
                     } label: {
                         Text("Verbindungen anzeigen")
                             .frame(maxWidth: .infinity)
-                            .foregroundStyle(Color(UIColor { traitCollection in
-                                traitCollection.userInterfaceStyle == .dark ? .systemGray6 : .white
-                            }))
+                            .foregroundStyle(.black)
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(Color("MapColor"))
                     .buttonBorderShape(.capsule)
                 }
                 .controlSize(.large)
