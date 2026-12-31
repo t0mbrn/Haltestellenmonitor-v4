@@ -121,6 +121,7 @@ struct DepartureView: View {
                         Text("Jetzt")
                             .accessibilityHint("Auf aktuellen Zeitpunkt zurücksetzen")
                     }
+                    .padding(.leading, 8)
                 }
             }
             Section {
@@ -156,7 +157,7 @@ struct DepartureView: View {
                 Button {
                     startActivity(stopEvent: stopEvent)
                 } label: {
-                    Label("", systemImage: "pin")
+                    Label("Live-Aktivität starten", systemImage: "pin")
                 }
                 .tint(.yellow)
             }
@@ -201,6 +202,7 @@ struct DepartureView: View {
                     } label: {
                         Text("Jetzt")
                     }
+                    .padding(.leading, 8)
                 }
             }
             .disabled(true)

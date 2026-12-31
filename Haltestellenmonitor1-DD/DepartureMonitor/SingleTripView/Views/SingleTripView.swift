@@ -116,7 +116,7 @@ struct SingleTripView: View {
                 Button {
                     startActivity()
                 } label: {
-                    Label("", systemImage: "pin")
+                    Label("Live-Aktivität starten", systemImage: "pin")
                 }
             }
         }

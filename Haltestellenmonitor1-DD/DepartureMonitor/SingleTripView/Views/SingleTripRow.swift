@@ -9,6 +9,7 @@ import SwiftUI
 import HaltestellenmonitorKit
 
 struct SingleTripRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     var stopSequenceItem: StopSequenceItem
 
     var body: some View {
@@ -16,7 +17,7 @@ struct SingleTripRow: View {
             HStack {
                 Text(stopSequenceItem.name)
                     .font(.headline)
-                .lineLimit(1)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
                 Spacer()
                 if stopSequenceItem.properties.platfromName != nil || stopSequenceItem.properties.plannedPlatformName != nil {
                     Text(stopSequenceItem.getPlatform())
@@ -40,6 +41,8 @@ struct SingleTripRow: View {
                     .accessibilityLabel("Erwartete Abfahrt: \(stopSequenceItem.getRealTime()) Uhr")
             }
             .font(.subheadline)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
         }
         .accessibilityElement(children: .combine)
     }

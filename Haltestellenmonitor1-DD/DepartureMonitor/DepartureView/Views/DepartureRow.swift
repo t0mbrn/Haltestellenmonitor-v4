@@ -9,6 +9,7 @@ import SwiftUI
 import HaltestellenmonitorKit
 
 struct DepartureRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     var stopEvent: StopEvent
 
     var body: some View {
@@ -21,7 +22,7 @@ struct DepartureRow: View {
                 HStack {
                     Text(stopEvent.getName())
                         .font(.headline)
-                        .lineLimit(1)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
                         .accessibilitySortPriority(2)
 
                     if stopEvent.hasInfos() {
@@ -50,6 +51,8 @@ struct DepartureRow: View {
 
                 }
                 .font(.subheadline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
 
                 HStack {
                     if stopEvent.location.properties?.platformName != nil || stopEvent.location.properties?.plannedPlatformName != nil {
@@ -72,6 +75,8 @@ struct DepartureRow: View {
                     }
                 }
                 .font(.subheadline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
             }
         }.accessibilityElement(children: .combine)
     }

@@ -10,6 +10,7 @@ import HaltestellenmonitorKit
 
 struct TripSection: View {
     var vm: TripSectionViewModel
+    @ScaledMetric(relativeTo: .footnote) private var lineNameHeight: CGFloat = 15
 
     var body: some View {
         Section {
@@ -38,6 +39,8 @@ struct TripSection: View {
                 }
             }
             .font(.subheadline)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
             .accessibilityElement(children: .combine)
 
             DisclosureGroup {
@@ -102,12 +105,13 @@ struct TripSection: View {
                         routeEntry.getNameText()
                             .foregroundColor(.customGray)
                             .font(.footnote)
-                            .frame(width: routeEntry.width, height: 15)
+                            .frame(width: routeEntry.width, height: lineNameHeight)
                             .accessibilityLabel(routeEntry.name != getIconStandard(motType: .Walking) ? "Linie \(routeEntry.name)" : "Fußweg")
                     }.padding(0)
                 }
             }.frame(width: geo.size.width)
         }
+        .frame(minHeight: lineNameHeight + 13)
     }
 }
 

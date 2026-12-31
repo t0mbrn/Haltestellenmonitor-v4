@@ -9,8 +9,6 @@ import SwiftUI
 import CoreLocation
 import HaltestellenmonitorKit
 
-private var buttonHeight: CGFloat = 38
-
 struct ConnectionView: View {
     @EnvironmentObject var locationManager: LocationManager
     @EnvironmentObject var stopManager: StopManager
@@ -50,8 +48,8 @@ struct ConnectionView: View {
                         ProgressView()
                     }
                 }
-                ToolbarItem(placement: ToolbarItemPlacement.confirmationAction) {
-                    Button("Zurücksetzen") {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Zurücksetzen", systemImage: "arrow.counterclockwise") {
                         if isLoading {
                             return
                         }
@@ -103,43 +101,41 @@ struct ConnectionView: View {
                 if favoriteConnections.favorites.count > 0 {
                     DisclosureGroup("Favoriten") {
                         List(favoriteConnections.favorites, id: \.id) { favoriteConnection in
-                            HStack {
-                                Text(favoriteConnection.name)
-                                    .swipeActions(edge: .trailing) {
-                                        Button {
-                                            favoriteConnections.remove(trip: favoriteConnection)
-                                        } label: {
-                                            Label("Löschen", systemImage: "trash")
-                                        }
-                                        .tint(.red)
-                                    }
-                                    .accessibilityLabel("Gespeicherte Verbindung:  \(favoriteConnection.name)")
-                                Spacer()
-                            }
-                            .contentShape(Rectangle())
-                            .onTapGesture {
+                            Button {
                                 showFavorite(favorite: favoriteConnection)
+                            } label: {
+                                HStack {
+                                    Text(favoriteConnection.name)
+                                        .accessibilityLabel("Gespeicherte Verbindung:  \(favoriteConnection.name)")
+                                    Spacer()
+                                }
+                                .contentShape(Rectangle())
                             }
-                            .accessibilityAddTraits(.isButton)
+                            .tint(.primary)
+                            .swipeActions(edge: .trailing) {
+                                Button {
+                                    favoriteConnections.remove(trip: favoriteConnection)
+                                } label: {
+                                    Label("Löschen", systemImage: "trash")
+                                }
+                                .tint(.red)
+                            }
                         }
                     }.accessibilityHint("Gespeicherte Verbindungen")
                 }
                 HStack {
-                    HStack {
-                        Text("Startpunkt")
-                            .lineLimit(1)
-                        Spacer()
-                        Text(filter.startStop == nil ? "Keine Auswahl" : filter.startStop?.displayName ?? "Keine Auswahl")
-                            .foregroundColor(Color.gray)
-                            .lineLimit(1)
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture {
+                    Button {
                         filter.start = true
                         showingSheet = true
+                    } label: {
+                        LabeledContent("Startpunkt") {
+                            Text(filter.startStop?.displayName ?? "Keine Auswahl")
+                                .lineLimit(1)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isButton)
+                    .buttonStyle(.plain)
 
                     Button {
                         locationManager.requestCurrentLocationComplete {
@@ -152,25 +148,23 @@ struct ConnectionView: View {
                     } label: {
                         Image(systemName: "location")
                     }
+                    .buttonStyle(.borderless)
                     .accessibilityLabel("Aktuellen Standort als Startpunkt setzen")
                 }
 
                 HStack {
-                    HStack {
-                        Text("Zielpunkt")
-                            .lineLimit(1)
-                        Spacer()
-                        Text(filter.endStop == nil ? "Keine Auswahl" : filter.endStop?.displayName ?? "Keine Auswahl")
-                            .foregroundColor(Color.gray)
-                            .lineLimit(1)
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture {
+                    Button {
                         filter.start = false
                         showingSheet = true
+                    } label: {
+                        LabeledContent("Zielpunkt") {
+                            Text(filter.endStop?.displayName ?? "Keine Auswahl")
+                                .lineLimit(1)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isButton)
+                    .buttonStyle(.plain)
 
                     Button {
                         locationManager.requestCurrentLocationComplete {
@@ -183,6 +177,7 @@ struct ConnectionView: View {
                     } label: {
                         Image(systemName: "location")
                     }
+                    .buttonStyle(.borderless)
                     .accessibilityLabel("Aktuellen Standort als Zielpunkt setzen")
                 }
 
@@ -190,7 +185,7 @@ struct ConnectionView: View {
                     DepartureDisclosureSection()
                 }
 
-                VStack {
+                VStack(alignment: .leading) {
                     HStack {
                         DatePicker("Zeit", selection: $dateTime, in: minDate...)
                         Button {
@@ -199,6 +194,7 @@ struct ConnectionView: View {
                             Text("Jetzt")
                                 .accessibilityHint("Auf aktuellen Zeitpunkt zurücksetzen")
                         }
+                        .padding(.leading, 8)
                     }
                     Picker("", selection: $isArrivalTime) {
                         Text("Abfahrt").tag(0)
@@ -213,22 +209,13 @@ struct ConnectionView: View {
 
             Section {
                 HStack {
-                    Button {
+                    Button("Verbindung als Favorit speichern", systemImage: "heart") {
                         showingSaveAlert.toggle()
-                    } label: {
-                        Image(systemName: "heart")
-                            .resizable()
-                            .frame(width: 20, height: 20)
-                    }.frame(width: 50, height: buttonHeight)
-                        .background(RoundedRectangle(cornerRadius: 8).fill(Color(UIColor { traitCollection in
-                            return traitCollection.userInterfaceStyle == .dark ?
-                                .systemGray5 :
-                                .systemBackground
-                        })))
-                        .disabled(filter.startStop != nil && filter.endStop != nil ? false : true)
-                        .accessibilityLabel("Verbindung als Favorit speichern")
-
-                    Spacer()
+                    }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.circle)
+                    .disabled(filter.startStop == nil || filter.endStop == nil)
 
                     Button {
                         Task {
@@ -243,20 +230,14 @@ struct ConnectionView: View {
                         Text("Verbindungen anzeigen")
                             .frame(maxWidth: .infinity)
                             .foregroundStyle(Color(UIColor { traitCollection in
-                                if traitCollection.userInterfaceStyle == .dark {
-                                    return .systemGray6
-                                } else {
-                                    return .white
-                                }
-                            }
-                        ))
+                                traitCollection.userInterfaceStyle == .dark ? .systemGray6 : .white
+                            }))
                     }
-                    .buttonStyle(BorderedProminentButtonStyle())
-                    .frame(height: buttonHeight)
-
-                    // .disabled(filter.startStop != nil && filter.endStop != nil ? false : true)
-                }.buttonStyle(BorderlessButtonStyle()) // used so the hitbox of the buttons is correct
-                    .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)) // remove padding
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.capsule)
+                }
+                .controlSize(.large)
+                .listRowInsets(EdgeInsets()) // remove padding
             }.listRowBackground(Color.clear)
 
             if trip?.Routes != nil {

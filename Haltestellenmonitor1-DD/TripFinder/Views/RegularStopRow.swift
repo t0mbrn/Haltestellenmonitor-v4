@@ -47,6 +47,8 @@ struct RegularStopRow: View {
                 Text("\(realTime) Uhr")
                     .accessibilityLabel("Voraussichtliche \(kind) \(realTime) Uhr")
             }
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
         }
         .font(.subheadline)
         .accessibilityElement(children: .combine)

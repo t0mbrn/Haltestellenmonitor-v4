@@ -36,7 +36,7 @@ struct ConnectionStopSelectionView: View {
                     placement: .navigationBarDrawer(displayMode: .always)
                 )
       
-        }  .dynamicTypeSize(.medium ... .large)
+        }
             .task(id: searchText) {
                 changePlace()
             }
@@ -60,20 +60,13 @@ struct ConnectionStopSelectionView: View {
                         break
                     }
                 }
-                .dynamicTypeSize(.medium ... .large)
             }
     }
     func viewBody() -> some View {
         return  Form {
             Section {
                 if addressString != "" {
-                    HStack {
-                        Text("🏘️ \(addressString)")
-                            .lineLimit(1)
-                        Spacer()
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture {
+                    Button {
                         if filter.start {
                             filter.startStop = ConnectionStop(
                                 displayName: addressString,
@@ -92,59 +85,73 @@ struct ConnectionStopSelectionView: View {
                             )
                         }
                         dismiss()
+                    } label: {
+                        HStack {
+                            Text("🏘️ \(addressString)")
+                                .lineLimit(1)
+                            Spacer()
+                        }
+                        .contentShape(Rectangle())
                     }
+                    .tint(.primary)
                 }
-                HStack {
-                    if contactName != "" {
-                        Text("📒 \(contactName)")
-                            .lineLimit(1)
-                    } else {
-                        Text("📒 Kontakt auswählen")
-                            .foregroundColor(Color.gray)
-                            .lineLimit(1)
-                    }
-                    Spacer()
-                }
-                .contentShape(Rectangle())
-                .onTapGesture {
+                Button {
                     showPicker.toggle()
+                } label: {
+                    HStack {
+                        if contactName != "" {
+                            Text("📒 \(contactName)")
+                                .lineLimit(1)
+                        } else {
+                            Text("📒 Kontakt auswählen")
+                                .foregroundColor(Color.gray)
+                                .lineLimit(1)
+                        }
+                        Spacer()
+                    }
+                    .contentShape(Rectangle())
                 }
+                .tint(.primary)
             }
             if addresses.count > 0 {
                 Section(header: Text("Kontakt-Adressen")) {
                     List(addresses, id: \.self) { labeledAddress in
-                        HStack {
-                            Text(
-                                "\(labeledAddress.value.street), \(labeledAddress.value.postalCode) \(labeledAddress.value.city)"
-                            )
-                            .lineLimit(1)
-                            Spacer()
-                        }
-                        .contentShape(Rectangle())
-                        .onTapGesture {
+                        Button {
                             selectContactAddress(address: labeledAddress.value)
+                        } label: {
+                            HStack {
+                                Text(
+                                    "\(labeledAddress.value.street), \(labeledAddress.value.postalCode) \(labeledAddress.value.city)"
+                                )
+                                .lineLimit(1)
+                                Spacer()
+                            }
+                            .contentShape(Rectangle())
                         }
+                        .tint(.primary)
                     }
                 }
             }
             Section(header: Text("Haltestellen")) {
                 List(searchResults, id: \.self) { stop in
-                    StopRow(stop: stop)
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            if filter.start {
-                                filter.startStop = ConnectionStop(
-                                    displayName: stop.getFullName(),
-                                    stop: stop
-                                )
-                            } else {
-                                filter.endStop = ConnectionStop(
-                                    displayName: stop.getFullName(),
-                                    stop: stop
-                                )
-                            }
-                            dismiss()
+                    Button {
+                        if filter.start {
+                            filter.startStop = ConnectionStop(
+                                displayName: stop.getFullName(),
+                                stop: stop
+                            )
+                        } else {
+                            filter.endStop = ConnectionStop(
+                                displayName: stop.getFullName(),
+                                stop: stop
+                            )
                         }
+                        dismiss()
+                    } label: {
+                        StopRow(stop: stop)
+                            .contentShape(Rectangle())
+                    }
+                    .tint(.primary)
                 }
             }
         }
@@ -156,11 +163,11 @@ struct ConnectionStopSelectionView: View {
                     dismiss()
                 }
             }
-            ToolbarItem(placement: ToolbarItemPlacement.confirmationAction) {
+            ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     locationManager.requestCurrentLocation()
                 } label: {
-                    Label("", systemImage: "location")
+                    Label("Position aktualisieren", systemImage: "location")
                 }
             }
         }
